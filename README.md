@@ -3,7 +3,7 @@
 **English** | [Bahasa Indonesia](README.id.md)
 
 > **Prompts get ignored. Lock your repo's rules where AI coding agents can't forget or bypass them.**
-> Enforce **code patterns**, **API/runtime contracts**, and **governance policies** from one git-tracked file (`.invar/invariants.json`) — zero dependencies, fail-closed, across Claude Code, OpenAI Codex, OpenCode, Google Antigravity, Cursor, Windsurf, Aider, GitHub Copilot, and Gemini CLI.
+> Stop drift, guesswork, and AI slop from shipping. Keep **code patterns**, **API/runtime contracts**, and **governance policies** structured in one git-tracked file (`.invar/invariants.json`) — zero dependencies, fail-closed, so hallucinations never pass as green across Claude Code, OpenAI Codex, OpenCode, Google Antigravity, Cursor, Windsurf, Aider, GitHub Copilot, and Gemini CLI.
 
 [![CI](https://github.com/roonven/invar/actions/workflows/ci.yml/badge.svg)](https://github.com/roonven/invar/actions/workflows/ci.yml)
 [![Release](https://img.shields.io/github/v/release/roonven/invar)](https://github.com/roonven/invar/releases)

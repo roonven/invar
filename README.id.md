@@ -3,7 +3,7 @@
 [English](README.md) | **Bahasa Indonesia**
 
 > **Prompt mudah diabaikan. Kunci aturan repo kamu di tempat yang agen AI tidak bisa lupakan atau lewati.**
-> Tegakkan **pola kode**, **kontrak API/runtime**, dan **kebijakan tata kelola** dari satu file di git (`.invar/invariants.json`) — zero dependency, fail-closed, lintas Claude Code, OpenAI Codex, OpenCode, Google Antigravity, Cursor, Windsurf, Aider, GitHub Copilot, dan Gemini CLI.
+> Cegah *drift*, tebak-tebakan, dan *slop* ikut masuk ke repo. Tata **pola kode**, **kontrak API/runtime**, dan **kebijakan tata kelola** dalam satu file di git (`.invar/invariants.json`) — zero dependency, fail-closed, supaya halusinasi tidak pernah lolos jadi "aman" di Claude Code, OpenAI Codex, OpenCode, Google Antigravity, Cursor, Windsurf, Aider, GitHub Copilot, dan Gemini CLI.
 
 [![CI](https://github.com/roonven/invar/actions/workflows/ci.yml/badge.svg)](https://github.com/roonven/invar/actions/workflows/ci.yml)
 [![Release](https://img.shields.io/github/v/release/roonven/invar)](https://github.com/roonven/invar/releases)
@@ -45,11 +45,14 @@ npx github:roonven/invar lock "Jangan pakai readFileSync di route server" --patt
 # 3. Kunci aturan perintah tes (Tier 2)
 npx github:roonven/invar lock "Kontrak API harus lulus tes" --check "npm run test:contract" --tag "api"
 
-# 4. Audit seluruh kode (atau tambahkan --json untuk agen AI / CI)
+# 4. Kunci kebijakan tata kelola (Tier 3)
+npx github:roonven/invar lock "Wajib review manusia untuk perubahan auth" --tier policy --tag "gov"
+
+# 5. Audit seluruh kode (atau tambahkan --json untuk agen AI / CI)
 npx github:roonven/invar check
 npx github:roonven/invar check --json
 
-# 5. Verifikasi 1 aturan spesifik atau cari berdasarkan kata kunci
+# 6. Verifikasi 1 aturan spesifik atau cari berdasarkan kata kunci
 npx github:roonven/invar verify INV-001
 npx github:roonven/invar query perf
 
