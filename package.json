@@ -1,6 +1,6 @@
 {
   "name": "invar",
-  "version": "0.2.1",
+  "version": "0.3.0",
   "description": "Stop AI coding agents from reverting your bugfixes. Zero-dependency, fail-closed invariant ledger.",
   "main": "bin/invar.mjs",
   "bin": {
@@ -17,7 +17,8 @@
     "node": ">=18.0.0"
   },
   "scripts": {
-    "test": "node tests/test-cli.mjs"
+    "test": "node tests/test-cli.mjs",
+    "bench": "node bench/run.mjs"
   },
   "repository": {
     "type": "git",

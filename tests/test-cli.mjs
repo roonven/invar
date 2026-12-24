@@ -1,8 +1,6 @@
 import fs from 'node:fs';
 import path from 'node:path';
-import { execSync, execFileSync } from 'node:child_process';
-import process from 'node:process';
-
+import { execSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
 
 const __filename = fileURLToPath(import.meta.url);
@@ -12,7 +10,7 @@ const packageRoot = path.resolve(__dirname, '..');
 const testDir = path.resolve(packageRoot, 'temp-test-sandbox');
 const binPath = path.resolve(packageRoot, 'bin', 'invar.mjs');
 
-console.log('[TEST] Starting invar v0.2.0 automated test suite...');
+console.log('[TEST] Starting invar v0.3.0 automated test suite (14 checks)...');
 
 if (fs.existsSync(testDir)) {
   fs.rmSync(testDir, { recursive: true, force: true });
@@ -33,7 +31,7 @@ try {
 
   // 2. Test Lock (GUARD)
   console.log('[TEST] 2. Testing `invar lock` (RUNTIME GUARD)...');
-  execFileSync(process.execPath, [binPath, "lock", "Rule 1: Always exit 0", "--check", 'node -e "process.exit(0)"', "--tag", "api"], { cwd: testDir, stdio: "pipe" });
+  run('node "' + binPath + '" lock "Rule 1: Always exit 0" --check "node --version" --tag api');
 
   // 3. Test Lock (LINTER Pattern)
   console.log('[TEST] 3. Testing `invar lock` (CODE LINTER pattern)...');
@@ -94,7 +92,98 @@ try {
     throw new Error('Fail-closed mechanism did not return Exit Code 2!');
   }
 
-  console.log('\n[PASS] All invar v0.2.0 test suites completed with 100% success!\n');
+  // 10. Test --version
+  console.log('[TEST] 10. Testing `--version`...');
+  const verOut = run('node "' + binPath + '" --version').trim();
+  if (verOut !== '0.3.0') {
+    throw new Error('Expected version 0.3.0, got ' + verOut);
+  }
+
+  // 11. Test init --agent + --skill (idempotent)
+  console.log('[TEST] 11. Testing `invar init --agent claude,cursor,codex --skill` (idempotent)...');
+  run('node "' + binPath + '" init --agent claude,cursor,codex --skill');
+  run('node "' + binPath + '" init --agent claude,cursor,codex --skill');
+  const claudeTxt = fs.readFileSync(path.join(testDir, 'CLAUDE.md'), 'utf8');
+  if ((claudeTxt.match(/<!-- invar:start -->/g) || []).length !== 1) {
+    throw new Error('Idempotent marker duplicated in CLAUDE.md');
+  }
+  if (!fs.existsSync(path.join(testDir, '.cursor', 'rules', 'invar.mdc'))) {
+    throw new Error('Cursor rule file not created');
+  }
+  if (!fs.existsSync(path.join(testDir, 'AGENTS.md'))) {
+    throw new Error('AGENTS.md not created');
+  }
+  if (!fs.existsSync(path.join(testDir, '.agents', 'skills', 'invar', 'SKILL.md'))) {
+    throw new Error('SKILL.md not created');
+  }
+
+  // 12. Test hook install & safe uninstall
+  console.log('[TEST] 12. Testing `invar hook install` & safe `uninstall`...');
+  fs.mkdirSync(path.join(testDir, '.git', 'hooks'), { recursive: true });
+  const hookPath = path.join(testDir, '.git', 'hooks', 'pre-commit');
+  run('node "' + binPath + '" hook install');
+  const hookBody = fs.readFileSync(hookPath, 'utf8');
+  if (!hookBody.includes('# invar deterministic pre-commit guard')) {
+    throw new Error('Hook marker missing');
+  }
+  if (!hookBody.includes('./node_modules/.bin/invar')) {
+    throw new Error('Hook should check local node_modules/.bin/invar first');
+  }
+  run('node "' + binPath + '" hook uninstall');
+  if (fs.existsSync(hookPath)) {
+    throw new Error('Managed hook was not uninstalled');
+  }
+  fs.writeFileSync(hookPath, '#!/bin/sh\necho custom user hook\n', { mode: 0o755 });
+  let refusedDelete = false;
+  try {
+    run('node "' + binPath + '" hook uninstall');
+  } catch (err) {
+    if (err.status === 2) refusedDelete = true;
+  }
+  if (!refusedDelete || !fs.existsSync(hookPath)) {
+    throw new Error('Uninstall deleted an unmanaged custom hook!');
+  }
+
+  // 13. Test corrupted ledger (Exit 2)
+  console.log('[TEST] 13. Testing corrupted ledger fail-closed (Exit 2)...');
+  const ledgerPath = path.join(testDir, '.invar', 'invariants.json');
+  const backupLedger = fs.readFileSync(ledgerPath, 'utf8');
+  fs.writeFileSync(ledgerPath, '{broken json', 'utf8');
+  let caughtCorrupt = false;
+  try {
+    run('node "' + binPath + '" check');
+  } catch (err) {
+    if (err.status === 2) caughtCorrupt = true;
+  }
+  fs.writeFileSync(ledgerPath, backupLedger, 'utf8');
+  if (!caughtCorrupt) {
+    throw new Error('Corrupted ledger did not exit 2');
+  }
+
+  // 14. Test malformed regex (Exit 2)
+  console.log('[TEST] 14. Testing malformed regex fail-closed (Exit 2)...');
+  const ledgerObj = JSON.parse(backupLedger);
+  ledgerObj.invariants.push({
+    id: 'INV-999',
+    rule: 'Broken regex',
+    tag: 'test',
+    tier: 'ACTIVE_CODE_LINTER',
+    pattern: '[unclosed(',
+    status: 'LOCKED',
+    locked_at: new Date().toISOString()
+  });
+  fs.writeFileSync(ledgerPath, JSON.stringify(ledgerObj, null, 2), 'utf8');
+  let caughtRegex = false;
+  try {
+    run('node "' + binPath + '" check');
+  } catch (err) {
+    if (err.status === 2) caughtRegex = true;
+  }
+  if (!caughtRegex) {
+    throw new Error('Malformed regex did not exit 2');
+  }
+
+  console.log('\n[PASS] All 14/14 invar v0.3.0 checks passed!\n');
 } finally {
   if (fs.existsSync(testDir)) {
     fs.rmSync(testDir, { recursive: true, force: true });

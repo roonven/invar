@@ -150,3 +150,33 @@ See [CONTRIBUTING.md](CONTRIBUTING.md) for local testing instructions. Run `npm 
 ## License
 
 [MIT](LICENSE) © roonven
+
+## v0.3.0 Workflow Features
+
+Scaffold idempotent agent rules (safe to re-run via `<!-- invar:start -->` / `<!-- invar:end -->` markers) and an optional skill file:
+
+```bash
+# Scaffold rules for specific agents or all supported agent files
+invar init --agent codex,claude,cursor
+invar init --agent all --skill
+
+# Print CLI version
+invar --version
+
+# Install smart pre-commit hook (local -> global -> current CLI -> GitHub fallback)
+invar hook install
+
+# Safely remove only hooks managed by invar (exits 2 on unmanaged custom hooks)
+invar hook uninstall
+```
+
+### Benchmark (Reproducible)
+
+Run locally with `npm run bench` (`node bench/run.mjs`, 3 pattern rules across generated `.js` files):
+
+| Files | Runs (ms) | Median (ms) | Environment |
+| --- | --- | --- | --- |
+| 100 | 28.2, 30.4, 31 | 30.4 | Node v22.23.3 (linux x64) |
+| 500 | 32.3, 34.9, 35.8 | 34.9 | Node v22.23.3 (linux x64) |
+
+Results vary by CPU, filesystem, and rule count.

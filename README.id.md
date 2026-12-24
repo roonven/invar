@@ -85,3 +85,33 @@ Fix any invariant failure (exit 1) or engine error (exit 2) before finishing.
 ## Lisensi
 
 [MIT](LICENSE) © roonven
+
+## Fitur Workflow v0.3.0
+
+Membuat aturan agen secara idempoten (aman dijalankan ulang dengan marker `<!-- invar:start -->` / `<!-- invar:end -->`) serta opsional file skill:
+
+```bash
+# Buat file aturan agen spesifik atau semua target
+invar init --agent codex,claude,cursor
+invar init --agent all --skill
+
+# Cek versi CLI
+invar --version
+
+# Pasang smart pre-commit hook (lokal -> global -> CLI aktif -> fallback GitHub)
+invar hook install
+
+# Hapus hook secara aman (menolak Exit 2 jika hook bukan milik invar)
+invar hook uninstall
+```
+
+### Benchmark (Dapat Direproduksi)
+
+Jalankan secara lokal dengan `npm run bench` (`node bench/run.mjs`, 3 rule pattern pada file `.js`):
+
+| File | Runs (ms) | Median (ms) | Environment |
+| --- | --- | --- | --- |
+| 100 | 28.2, 30.4, 31 | 30.4 | Node v22.23.3 (linux x64) |
+| 500 | 32.3, 34.9, 35.8 | 34.9 | Node v22.23.3 (linux x64) |
+
+Angka di atas bergantung pada CPU, filesystem, dan jumlah rule.
