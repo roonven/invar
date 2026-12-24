@@ -1,6 +1,6 @@
 {
   "name": "invar",
-  "version": "0.2.0",
+  "version": "0.2.1",
   "description": "Stop AI coding agents from reverting your bugfixes. Zero-dependency, fail-closed invariant ledger.",
   "main": "bin/invar.mjs",
   "bin": {
@@ -35,7 +35,13 @@
     "guardrails",
     "regression-testing",
     "zero-drift",
-    "linter"
+    "linter",
+    "codex",
+    "opencode",
+    "antigravity",
+    "agents-md",
+    "gemini-cli",
+    "copilot"
   ],
   "author": "roonven",
   "license": "MIT"

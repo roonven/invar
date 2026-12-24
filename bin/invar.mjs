@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 
 /**
- * invar (v0.2.0) — Zero-drift invariant ledger for AI coding agents
+ * invar (v0.2.1) — Zero-drift invariant ledger for AI coding agents
  * Grounded in 3-Tier Deterministic Enforcement Architecture
  * Zero-dependency CLI for Claude Code, Cursor, Aider, and Windsurf
  * License: MIT
@@ -101,7 +101,7 @@ function runLinterScan(patternStr, targetDir = '.') {
 
 function printHelp() {
   console.log(`
-invar (v0.2.0) — Zero-drift Invariant Ledger & Enforcement Engine
+invar (v0.2.1) — Zero-drift Invariant Ledger & Enforcement Engine
 
 Usage:
   invar init                      Initialize .invar/ ledger in this project

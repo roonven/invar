@@ -7,6 +7,16 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ---
 
+## [0.2.1] - 2026-12-24
+
+### Changed
+- Replaced `npx invar` quickstart commands with `npx github:roonven/invar` while the package is not yet published on npm.
+- Replaced legacy `.cursorrules`/`.windsurfrules` JSON snippets with valid 2026 agent standards (`AGENTS.md`, `CLAUDE.md`, `.cursor/rules/invar.mdc`, `.windsurf/rules/invar.md`, `.agents/rules/invar.md`, `opencode.json`, `.github/copilot-instructions.md`, `GEMINI.md`).
+- Replaced static `#` badges with a live GitHub Actions CI badge and GitHub Release badge.
+- Removed unreproducible latency/token claims from the comparison table and shortened cells for mobile readability.
+- Moved unused draft avatar assets out of the public repository root.
+- Added `codex`, `opencode`, `antigravity`, `agents-md`, `gemini-cli`, and `copilot` keywords to `package.json`.
+
 ## [0.2.0] - 2026-10-25
 
 ### Added
