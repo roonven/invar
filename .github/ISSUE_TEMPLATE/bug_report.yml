@@ -1,0 +1,35 @@
+name: Bug Report
+description: Create a report to help us improve invar
+labels: ["bug"]
+body:
+  - type: markdown
+    attributes:
+      value: Thanks for reporting an issue! Please describe what happened.
+  - type: input
+    id: version
+    attributes:
+      label: invar Version
+      description: What version of invar are you running? (e.g. 0.1.0)
+    validations:
+      required: true
+  - type: input
+    id: node-version
+    attributes:
+      label: Node.js Version & OS
+      description: e.g. Node v20.10.0 on Ubuntu 22.04 or Windows 11
+    validations:
+      required: true
+  - type: textarea
+    id: what-happened
+    attributes:
+      label: What happened?
+      description: Tell us what went wrong. Include command line output and error stack traces.
+    validations:
+      required: true
+  - type: textarea
+    id: reproduction
+    attributes:
+      label: Steps to Reproduce
+      description: Minimal commands to trigger the issue.
+    validations:
+      required: true
