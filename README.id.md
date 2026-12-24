@@ -2,8 +2,8 @@
 
 [English](README.md) | **Bahasa Indonesia**
 
-> **Agen AI kamu bereskan bug hari ini. Minggu depan, dia rusak lagi secara diam-diam.**
-> `invar` mengunci aturan yang sudah teruji ke **ledger invarian zero-dependency & fail-closed** (`.invar/invariants.json`) untuk Claude Code, OpenAI Codex, OpenCode, Google Antigravity, Cursor, Windsurf, Aider, GitHub Copilot, dan Gemini CLI.
+> **Prompt mudah diabaikan. Kunci aturan repo kamu di tempat yang agen AI tidak bisa lupakan atau lewati.**
+> Cegah *drift*, tebak-tebakan, dan *slop* ikut masuk ke repo. Tata **pola kode**, **kontrak API/runtime**, dan **kebijakan tata kelola** dalam satu file di git (`.invar/invariants.json`) — zero dependency, fail-closed, supaya halusinasi tidak pernah lolos jadi "aman" di Claude Code, OpenAI Codex, OpenCode, Google Antigravity, Cursor, Windsurf, Aider, GitHub Copilot, dan Gemini CLI.
 
 [![CI](https://github.com/roonven/invar/actions/workflows/ci.yml/badge.svg)](https://github.com/roonven/invar/actions/workflows/ci.yml)
 [![Release](https://img.shields.io/github/v/release/roonven/invar)](https://github.com/roonven/invar/releases)
@@ -45,11 +45,14 @@ npx github:roonven/invar lock "Jangan pakai readFileSync di route server" --patt
 # 3. Kunci aturan perintah tes (Tier 2)
 npx github:roonven/invar lock "Kontrak API harus lulus tes" --check "npm run test:contract" --tag "api"
 
-# 4. Audit seluruh kode (atau tambahkan --json untuk agen AI / CI)
+# 4. Kunci kebijakan tata kelola (Tier 3)
+npx github:roonven/invar lock "Wajib review manusia untuk perubahan auth" --tier policy --tag "gov"
+
+# 5. Audit seluruh kode (atau tambahkan --json untuk agen AI / CI)
 npx github:roonven/invar check
 npx github:roonven/invar check --json
 
-# 5. Verifikasi 1 aturan spesifik atau cari berdasarkan kata kunci
+# 6. Verifikasi 1 aturan spesifik atau cari berdasarkan kata kunci
 npx github:roonven/invar verify INV-001
 npx github:roonven/invar query perf
 
@@ -85,3 +88,33 @@ Fix any invariant failure (exit 1) or engine error (exit 2) before finishing.
 ## Lisensi
 
 [MIT](LICENSE) © roonven
+
+## Fitur Workflow v0.3.0
+
+Membuat aturan agen secara idempoten (aman dijalankan ulang dengan marker `<!-- invar:start -->` / `<!-- invar:end -->`) serta opsional file skill:
+
+```bash
+# Buat file aturan agen spesifik atau semua target
+invar init --agent codex,claude,cursor
+invar init --agent all --skill
+
+# Cek versi CLI
+invar --version
+
+# Pasang smart pre-commit hook (lokal -> global -> CLI aktif -> fallback GitHub)
+invar hook install
+
+# Hapus hook secara aman (menolak Exit 2 jika hook bukan milik invar)
+invar hook uninstall
+```
+
+### Benchmark (Dapat Direproduksi)
+
+Jalankan secara lokal dengan `npm run bench` (`node bench/run.mjs`, 3 rule pattern pada file `.js`):
+
+| File | Runs (ms) | Median (ms) | Environment |
+| --- | --- | --- | --- |
+| 100 | 28.2, 30.4, 31 | 30.4 | Node v22.23.3 (linux x64) |
+| 500 | 32.3, 34.9, 35.8 | 34.9 | Node v22.23.3 (linux x64) |
+
+Angka di atas bergantung pada CPU, filesystem, dan jumlah rule.

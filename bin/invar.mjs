@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 
 /**
- * invar (v0.2.1) — Zero-drift invariant ledger for AI coding agents
+ * invar (v0.3.0) — Zero-drift invariant ledger for AI coding agents
  * Grounded in 3-Tier Deterministic Enforcement Architecture
  * Zero-dependency CLI for Claude Code, Cursor, Aider, and Windsurf
  * License: MIT
@@ -11,6 +11,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { execSync } from 'node:child_process';
 import process from 'node:process';
+import { fileURLToPath } from 'node:url';
 
 const INVAR_DIR = '.invar';
 const LEDGER_FILE = path.join(INVAR_DIR, 'invariants.json');
@@ -101,7 +102,7 @@ function runLinterScan(patternStr, targetDir = '.') {
 
 function printHelp() {
   console.log(`
-invar (v0.2.1) — Zero-drift Invariant Ledger & Enforcement Engine
+invar (v0.3.0) — Zero-drift Invariant Ledger & Enforcement Engine
 
 Usage:
   invar init                      Initialize .invar/ ledger in this project
@@ -128,20 +129,116 @@ Exit Codes (Fail-Closed Architecture):
 `);
 }
 
-function cmdInit() {
+const INVAR_MARKER_START = '<!-- invar:start -->';
+const INVAR_MARKER_END = '<!-- invar:end -->';
+const INVAR_RULE_BODY = `${INVAR_MARKER_START}
+## Invariant Verification (invar)
+Before concluding any task or committing changes, run:
+- \`npx github:roonven/invar#v0.3.0 check --json\` (or \`./node_modules/.bin/invar check --json\`)
+Fix any invariant violation (exit 1) or engine error (exit 2) before finishing.
+${INVAR_MARKER_END}`;
+
+const SKILL_MD_CONTENT = `---
+name: invar
+description: Lock verified bugfixes into .invar/invariants.json and enforce deterministic checks before finishing or committing.
+---
+# invar Workflow
+
+1. **After fixing a recurring bug**: lock a rule so future sessions cannot regress it:
+   - Pattern rule (Tier 1): \`invar lock "<rule>" --pattern "<regex>" --tag "<area>"\`
+   - Command rule (Tier 2): \`invar lock "<rule>" --check "<cmd>" --tag "<area>"\`
+2. **Before concluding a task or committing**: run \`invar check --json\`.
+3. **Interpret exit codes strictly (fail-closed)**:
+   - Exit \`0\`: PASS — safe to conclude.
+   - Exit \`1\`: VIOLATION — fix the regression; do not delete the invariant rule.
+   - Exit \`2\`: FAIL-CLOSED ERROR — ledger, regex, or command error; resolve before finishing.
+`;
+
+function writeMarkedSection(filePath, content, prefix = '') {
+  ensureDir(path.dirname(filePath));
+  if (!fs.existsSync(filePath)) {
+    fs.writeFileSync(filePath, (prefix ? prefix + '\n' : '') + content + '\n', 'utf8');
+    return 'created';
+  }
+  const existing = fs.readFileSync(filePath, 'utf8');
+  if (existing.includes(INVAR_MARKER_START) && existing.includes(INVAR_MARKER_END)) {
+    const startIdx = existing.indexOf(INVAR_MARKER_START);
+    const endIdx = existing.indexOf(INVAR_MARKER_END) + INVAR_MARKER_END.length;
+    const updated = existing.slice(0, startIdx) + content + existing.slice(endIdx);
+    fs.writeFileSync(filePath, updated, 'utf8');
+    return 'updated';
+  }
+  fs.writeFileSync(filePath, existing.trimEnd() + '\n\n' + content + '\n', 'utf8');
+  return 'appended';
+}
+
+function scaffoldAgents(agentTargets, withSkill) {
+  const map = {
+    codex: () => ['AGENTS.md', INVAR_RULE_BODY, ''],
+    opencode: () => ['AGENTS.md', INVAR_RULE_BODY, ''],
+    antigravity: () => ['AGENTS.md', INVAR_RULE_BODY, ''],
+    claude: () => ['CLAUDE.md', INVAR_RULE_BODY, ''],
+    cursor: () => ['.cursor/rules/invar.mdc', INVAR_RULE_BODY, '---\ndescription: Verify locked repository invariants before finishing edits\nalwaysApply: true\n---\n'],
+    windsurf: () => ['.windsurf/rules/invar.md', INVAR_RULE_BODY, '# Invariant Verification\n'],
+    'antigravity-rule': () => ['.agents/rules/invar.md', INVAR_RULE_BODY, '---\ntrigger: always_on\n---\n'],
+    copilot: () => ['.github/copilot-instructions.md', INVAR_RULE_BODY, ''],
+    gemini: () => ['GEMINI.md', INVAR_RULE_BODY, ''],
+  };
+  const touched = new Set();
+  for (const name of agentTargets) {
+    const fn = map[name];
+    if (!fn) {
+      console.error('[invar] FAIL-CLOSED (Exit 2): Unknown agent target: ' + name);
+      process.exit(2);
+    }
+    const [relPath, body, prefix] = fn();
+    if (touched.has(relPath)) continue;
+    touched.add(relPath);
+    const action = writeMarkedSection(relPath, body, prefix);
+    console.log('[invar] Agent rule (' + action + '): ' + relPath);
+  }
+  if (withSkill) {
+    const skillPath = path.join('.agents', 'skills', 'invar', 'SKILL.md');
+    ensureDir(path.dirname(skillPath));
+    fs.writeFileSync(skillPath, SKILL_MD_CONTENT, 'utf8');
+    console.log('[invar] Agent skill written: ' + skillPath);
+  }
+}
+
+function cmdInit(args = []) {
+  let agentArg = null;
+  let withSkill = false;
+  for (let i = 0; i < args.length; i++) {
+    if (args[i] === '--agent' && args[i + 1]) {
+      agentArg = args[i + 1];
+      i++;
+    } else if (args[i] === '--skill') {
+      withSkill = true;
+    }
+  }
+
   if (fs.existsSync(LEDGER_FILE)) {
     console.log('[invar] Ledger already exists at ' + LEDGER_FILE);
-    return;
+  } else {
+    const initial = {
+      version: '0.3.0',
+      description: 'Deterministic project invariants locked to prevent agent regression',
+      created_at: new Date().toISOString(),
+      invariants: []
+    };
+    saveLedger(initial);
+    console.log('[invar] Initialized empty invariant ledger at ' + LEDGER_FILE);
+    console.log('[invar] Tip: Use `invar lock "<rule>" --check "<cmd>"` or `--pattern "<regex>"` to lock your first rule.');
   }
-  const initial = {
-    version: '0.2.0',
-    description: 'Deterministic project invariants locked to prevent agent regression',
-    created_at: new Date().toISOString(),
-    invariants: []
-  };
-  saveLedger(initial);
-  console.log('[invar] Initialized empty invariant ledger at ' + LEDGER_FILE);
-  console.log('[invar] Tip: Use `invar lock "<rule>" --check "<cmd>"` or `--pattern "<regex>"` to lock your first rule.');
+
+  if (agentArg) {
+    const targets = agentArg === 'all'
+      ? ['codex', 'claude', 'cursor', 'windsurf', 'antigravity-rule', 'copilot', 'gemini']
+      : agentArg.split(',').map(s => s.trim().toLowerCase()).filter(Boolean);
+    scaffoldAgents(targets, withSkill);
+  } else if (withSkill) {
+    scaffoldAgents([], true);
+  }
 }
 
 function cmdLock(args) {
@@ -424,13 +521,33 @@ function cmdHook(args) {
   ensureDir(hooksDir);
   const hookFile = path.join(hooksDir, 'pre-commit');
 
+  const HOOK_MARKER = '# invar deterministic pre-commit guard';
   if (action === 'install') {
-    const hookScript = `#!/bin/sh\n# invar deterministic pre-commit guard\nnpx invar check\n`;
+    const selfBin = path.resolve(fileURLToPath(import.meta.url));
+    const hookScript = [
+      '#!/bin/sh',
+      HOOK_MARKER,
+      'if [ -x "./node_modules/.bin/invar" ]; then',
+      '  exec ./node_modules/.bin/invar check',
+      'elif command -v invar >/dev/null 2>&1; then',
+      '  exec invar check',
+      `elif [ -f "${selfBin}" ]; then`,
+      `  exec node "${selfBin}" check`,
+      'else',
+      '  exec npx --yes github:roonven/invar#v0.3.0 check',
+      'fi',
+      ''
+    ].join('\n');
     fs.writeFileSync(hookFile, hookScript, { mode: 0o755 });
     console.log('[invar] Git pre-commit hook installed at ' + hookFile);
-    console.log('[invar] Coding agents and developers are now blocked from committing invariant regressions.');
+    console.log('[invar] Resolves local ./node_modules/.bin/invar -> global invar -> current CLI -> GitHub fallback.');
   } else if (action === 'uninstall') {
     if (fs.existsSync(hookFile)) {
+      const existing = fs.readFileSync(hookFile, 'utf8');
+      if (!existing.includes(HOOK_MARKER)) {
+        console.error('[invar] FAIL-CLOSED (Exit 2): Existing pre-commit hook is not managed by invar. Refusing to delete.');
+        process.exit(2);
+      }
       fs.unlinkSync(hookFile);
       console.log('[invar] Git pre-commit hook uninstalled.');
     } else {
@@ -447,7 +564,7 @@ const [,, command, ...args] = process.argv;
 
 switch (command) {
   case 'init':
-    cmdInit();
+    cmdInit(args);
     break;
   case 'lock':
     cmdLock(args);
@@ -468,6 +585,10 @@ switch (command) {
   case 'list':
   case 'status':
     cmdList();
+    break;
+  case '--version':
+  case '-v':
+    console.log('0.3.0');
     break;
   case '--help':
   case '-h':

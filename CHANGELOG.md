@@ -7,6 +7,21 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ---
 
+## [0.3.0] - 2026-12-24
+
+### Added
+- `invar init --agent <list|all>` scaffolds idempotent agent instruction blocks (`<!-- invar:start -->` / `<!-- invar:end -->`) for `codex`, `opencode`, `antigravity`, `claude`, `cursor`, `windsurf`, `antigravity-rule`, `copilot`, and `gemini`.
+- `invar init --skill` optionally writes `.agents/skills/invar/SKILL.md`.
+- `invar --version` / `-v` flag printing `0.3.0`.
+- Reproducible benchmark script (`npm run bench` / `node bench/run.mjs`). Measured on Node `v22.23.3` (`linux x64`, 3 pattern rules):
+  - 100 files: median `30.4 ms` (runs: `28.2`, `30.4`, `31` ms)
+  - 500 files: median `34.9 ms` (runs: `32.3`, `34.9`, `35.8` ms)
+- Expanded CLI test suite from 9 to 14 checks (including `--version`, idempotent `--agent` + `--skill`, safe hook uninstall, corrupted ledger Exit 2, and malformed regex Exit 2).
+
+### Changed
+- Smart `invar hook install` resolves local `./node_modules/.bin/invar` -> global `invar` -> current CLI path -> `npx --yes github:roonven/invar#v0.3.0 check`.
+- Safe `invar hook uninstall` checks for the `# invar deterministic pre-commit guard` marker and refuses with Exit `2` if an existing hook is not managed by `invar`.
+
 ## [0.2.1] - 2026-12-24
 
 ### Changed
