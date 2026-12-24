@@ -37,34 +37,34 @@ In materials science, **Invar** is a nickel-iron alloy known for a near-zero coe
 
 ```bash
 # 1. Initialize .invar/invariants.json
-npx github:roonven/invar init
+npx @roonven/invar init
 
 # 2. Lock a line-level regex rule (Tier 1)
-npx github:roonven/invar lock "No synchronous file reads in routes" --pattern "fs\.readFileSync" --tag "perf"
+npx @roonven/invar lock "No synchronous file reads in routes" --pattern "fs\.readFileSync" --tag "perf"
 
 # 3. Lock a runtime test command (Tier 2)
-npx github:roonven/invar lock "Contract tests must pass" --check "npm run test:contract" --tag "api"
+npx @roonven/invar lock "Contract tests must pass" --check "npm run test:contract" --tag "api"
 
 # 4. Lock a governance policy (Tier 3)
-npx github:roonven/invar lock "Require human review on auth changes" --tier policy --tag "gov"
+npx @roonven/invar lock "Require human review on auth changes" --tier policy --tag "gov"
 
 # 5. Run full check (or structured JSON for agents/CI)
-npx github:roonven/invar check
-npx github:roonven/invar check --json
+npx @roonven/invar check
+npx @roonven/invar check --json
 
 # 6. Verify one rule or search by keyword/tag
-npx github:roonven/invar verify INV-001
-npx github:roonven/invar query perf
+npx @roonven/invar verify INV-001
+npx @roonven/invar query perf
 
 # 6. List all locked invariants
-npx github:roonven/invar list
+npx @roonven/invar list
 
 # 7. Manage Git pre-commit hook
-npx github:roonven/invar hook install
-npx github:roonven/invar hook uninstall
+npx @roonven/invar hook install
+npx @roonven/invar hook uninstall
 ```
 
-> **Note on `hook install`:** The generated `.git/hooks/pre-commit` script currently invokes `npx invar check`. Until `invar` is published to npm, replace that line with `npx github:roonven/invar check` or `node /path/to/invar/bin/invar.mjs check`.
+> **Note on `hook install`:** The generated `.git/hooks/pre-commit` script currently invokes `npx invar check`. Until `invar` is published to npm, replace that line with `npx @roonven/invar check` or `node /path/to/invar/bin/invar.mjs check`.
 
 ## Comparison
 
@@ -85,7 +85,7 @@ Use one short rule pointing your agent at `invar check --json`.
 ```markdown
 # Repository Guidelines
 Before concluding any task or committing changes, run:
-- `npx github:roonven/invar check --json`
+- `npx @roonven/invar check --json`
 Fix any invariant failure (exit 1) or engine error (exit 2) before finishing.
 ```
 
@@ -94,7 +94,7 @@ Fix any invariant failure (exit 1) or engine error (exit 2) before finishing.
 ```markdown
 # Repository Guidelines
 Before finishing a task or opening a commit, run:
-- `npx github:roonven/invar check --json`
+- `npx @roonven/invar check --json`
 Do not commit if exit code is non-zero.
 ```
 
@@ -105,14 +105,14 @@ Do not commit if exit code is non-zero.
 description: Verify locked repository invariants before finishing edits
 alwaysApply: true
 ---
-Run `npx github:roonven/invar check --json` before concluding a task or committing.
+Run `npx @roonven/invar check --json` before concluding a task or committing.
 ```
 
 ### Windsurf: `.windsurf/rules/invar.md`
 
 ```markdown
 # Invariant Check
-Before finishing a task or committing, run `npx github:roonven/invar check --json`.
+Before finishing a task or committing, run `npx @roonven/invar check --json`.
 Resolve any exit code 1 or 2 before reporting completion.
 ```
 
@@ -122,7 +122,7 @@ Resolve any exit code 1 or 2 before reporting completion.
 ---
 trigger: always_on
 ---
-Run `npx github:roonven/invar check --json` before concluding a task or committing.
+Run `npx @roonven/invar check --json` before concluding a task or committing.
 Resolve any non-zero exit code before finishing.
 ```
 

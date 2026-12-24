@@ -37,34 +37,34 @@ Dalam ilmu material, **Invar** adalah paduan nikel-besi dengan koefisien muai pa
 
 ```bash
 # 1. Inisialisasi ledger .invar/invariants.json
-npx github:roonven/invar init
+npx @roonven/invar init
 
 # 2. Kunci aturan regex baris-per-baris (Tier 1)
-npx github:roonven/invar lock "Jangan pakai readFileSync di route server" --pattern "fs\.readFileSync" --tag "perf"
+npx @roonven/invar lock "Jangan pakai readFileSync di route server" --pattern "fs\.readFileSync" --tag "perf"
 
 # 3. Kunci aturan perintah tes (Tier 2)
-npx github:roonven/invar lock "Kontrak API harus lulus tes" --check "npm run test:contract" --tag "api"
+npx @roonven/invar lock "Kontrak API harus lulus tes" --check "npm run test:contract" --tag "api"
 
 # 4. Kunci kebijakan tata kelola (Tier 3)
-npx github:roonven/invar lock "Wajib review manusia untuk perubahan auth" --tier policy --tag "gov"
+npx @roonven/invar lock "Wajib review manusia untuk perubahan auth" --tier policy --tag "gov"
 
 # 5. Audit seluruh kode (atau tambahkan --json untuk agen AI / CI)
-npx github:roonven/invar check
-npx github:roonven/invar check --json
+npx @roonven/invar check
+npx @roonven/invar check --json
 
 # 6. Verifikasi 1 aturan spesifik atau cari berdasarkan kata kunci
-npx github:roonven/invar verify INV-001
-npx github:roonven/invar query perf
+npx @roonven/invar verify INV-001
+npx @roonven/invar query perf
 
 # 6. Lihat seluruh invarian terkunci
-npx github:roonven/invar list
+npx @roonven/invar list
 
 # 7. Kelola Git pre-commit hook
-npx github:roonven/invar hook install
-npx github:roonven/invar hook uninstall
+npx @roonven/invar hook install
+npx @roonven/invar hook uninstall
 ```
 
-> **Catatan `hook install`:** Skrip `.git/hooks/pre-commit` saat ini memanggil `npx invar check`. Sebelum paket terbit di npm, ubah baris tersebut menjadi `npx github:roonven/invar check` atau `node /path/ke/invar/bin/invar.mjs check`.
+> **Catatan `hook install`:** Skrip `.git/hooks/pre-commit` saat ini memanggil `npx invar check`. Sebelum paket terbit di npm, ubah baris tersebut menjadi `npx @roonven/invar check` atau `node /path/ke/invar/bin/invar.mjs check`.
 
 ## Integrasi Agen (Standar 2026)
 
@@ -81,7 +81,7 @@ Contoh instruksi singkat yang bisa ditempel di file aturan di atas:
 ```markdown
 # Repository Guidelines
 Before concluding any task or committing changes, run:
-- `npx github:roonven/invar check --json`
+- `npx @roonven/invar check --json`
 Fix any invariant failure (exit 1) or engine error (exit 2) before finishing.
 ```
 
