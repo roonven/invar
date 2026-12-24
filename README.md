@@ -2,8 +2,8 @@
 
 **English** | [Bahasa Indonesia](README.id.md)
 
-> **Your AI agent fixed a bug today. Next week, it will quietly break it again.**
-> `invar` locks verified rules into a **zero-dependency, fail-closed invariant ledger** (`.invar/invariants.json`) for Claude Code, OpenAI Codex, OpenCode, Google Antigravity, Cursor, Windsurf, Aider, GitHub Copilot, and Gemini CLI.
+> **Prompts get ignored. Lock your repo's rules where AI coding agents can't forget or bypass them.**
+> Enforce **code patterns**, **API/runtime contracts**, and **governance policies** from one git-tracked file (`.invar/invariants.json`) — zero dependencies, fail-closed, across Claude Code, OpenAI Codex, OpenCode, Google Antigravity, Cursor, Windsurf, Aider, GitHub Copilot, and Gemini CLI.
 
 [![CI](https://github.com/roonven/invar/actions/workflows/ci.yml/badge.svg)](https://github.com/roonven/invar/actions/workflows/ci.yml)
 [![Release](https://img.shields.io/github/v/release/roonven/invar)](https://github.com/roonven/invar/releases)
@@ -45,11 +45,14 @@ npx github:roonven/invar lock "No synchronous file reads in routes" --pattern "f
 # 3. Lock a runtime test command (Tier 2)
 npx github:roonven/invar lock "Contract tests must pass" --check "npm run test:contract" --tag "api"
 
-# 4. Run full check (or structured JSON for agents/CI)
+# 4. Lock a governance policy (Tier 3)
+npx github:roonven/invar lock "Require human review on auth changes" --tier policy --tag "gov"
+
+# 5. Run full check (or structured JSON for agents/CI)
 npx github:roonven/invar check
 npx github:roonven/invar check --json
 
-# 5. Verify one rule or search by keyword/tag
+# 6. Verify one rule or search by keyword/tag
 npx github:roonven/invar verify INV-001
 npx github:roonven/invar query perf
 

@@ -2,8 +2,8 @@
 
 [English](README.md) | **Bahasa Indonesia**
 
-> **Agen AI kamu bereskan bug hari ini. Minggu depan, dia rusak lagi secara diam-diam.**
-> `invar` mengunci aturan yang sudah teruji ke **ledger invarian zero-dependency & fail-closed** (`.invar/invariants.json`) untuk Claude Code, OpenAI Codex, OpenCode, Google Antigravity, Cursor, Windsurf, Aider, GitHub Copilot, dan Gemini CLI.
+> **Prompt mudah diabaikan. Kunci aturan repo kamu di tempat yang agen AI tidak bisa lupakan atau lewati.**
+> Tegakkan **pola kode**, **kontrak API/runtime**, dan **kebijakan tata kelola** dari satu file di git (`.invar/invariants.json`) — zero dependency, fail-closed, lintas Claude Code, OpenAI Codex, OpenCode, Google Antigravity, Cursor, Windsurf, Aider, GitHub Copilot, dan Gemini CLI.
 
 [![CI](https://github.com/roonven/invar/actions/workflows/ci.yml/badge.svg)](https://github.com/roonven/invar/actions/workflows/ci.yml)
 [![Release](https://img.shields.io/github/v/release/roonven/invar)](https://github.com/roonven/invar/releases)

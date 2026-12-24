@@ -1,7 +1,7 @@
 {
   "name": "invar",
   "version": "0.3.0",
-  "description": "Stop AI coding agents from reverting your bugfixes. Zero-dependency, fail-closed invariant ledger.",
+  "description": "Prompts get ignored. Lock your repo's rules where AI coding agents can't forget or bypass them.",
   "main": "bin/invar.mjs",
   "bin": {
     "invar": "./bin/invar.mjs"
