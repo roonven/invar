@@ -1,5 +1,5 @@
 {
-  "name": "invar",
+  "name": "@roonven/invar",
   "version": "0.3.0",
   "description": "Prompts get ignored. Lock your repo's rules where AI coding agents can't forget or bypass them.",
   "main": "bin/invar.mjs",
@@ -45,5 +45,8 @@
     "copilot"
   ],
   "author": "roonven",
-  "license": "MIT"
+  "license": "MIT",
+  "publishConfig": {
+    "access": "public"
+  }
 }
